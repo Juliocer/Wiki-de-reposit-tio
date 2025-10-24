@@ -11,23 +11,44 @@ import { Container } from './styles';
 function App() {
 
   const [currentRepo, setCurrentRepo] = useState('');
+  const [user, setUser] = useState('');
   const [repos, setRepos] = useState([]);
 
-  const handleSearchRepo = async () => {
-    const {data} = await api.get(`repos/${currentRepo}`)
-  
-    if(data.id){
-
-      const isExist = repos.find(repo => repo.id === data.id)
-
-      if(!isExist){
-        setRepos(prev => [...prev, data])
-        setCurrentRepo('')
+  const handleSearchUser = async () => {
+    try {
+      const { data } = await api.get(`/users/${user}`)
+      if (data.id) {
+        setRepos([]);
+        alert(`Usuário encontrado: ${data.login}`);
         return
       }
+      alert('Usuário não encontrado')
+    } catch (error) {
+      alert('Usuário não encontrado. Verifique o nome e tente novamente.');
+      console.error(error);
     }
-    alert('Repositório não encontrado')
-  }
+  };
+
+  const handleSearchRepo = async () => {
+    try {
+      const { data } = await api.get(`repos/${user}/${currentRepo}`)
+
+      if (data.id) {
+
+        const isExist = repos.find(repo => repo.id === data.id)
+
+        if (!isExist) {
+          setRepos(prev => [...prev, data])
+          setCurrentRepo('')
+          return
+        }
+      }
+      alert('Repositório não encontrado')
+    } catch (error) {
+      alert('Repositório não encontrado. Verifique o nome e tente novamente.');
+      console.error(error);
+    }
+  };
 
   const handleRemoveRepo = (id) => {
     console.log('Removendo registro', id);
@@ -39,12 +60,19 @@ function App() {
   }
 
   return (
-    <Container>
-      <img src={gitLogo} width={72} height={72} alt='GitHub Logo' />
-      <Input value={currentRepo} onChange={(e) => setCurrentRepo(e.target.value)}/>
-      <Button onclick={handleSearchRepo}/>
-      {repos.map(repo => <ItemRepo handleRemoveRepo={handleRemoveRepo} repo={repo}/>)}
-    </Container>
+    <>
+      <Container>
+        <img src={gitLogo} width={72} height={72} alt='GitHub Logo' />
+
+        <Input value={user} onChange={(e) => setUser(e.target.value)} placeholder={`Digite o Usuario`} />
+        <Button onclick={handleSearchUser} />
+
+        <Input value={currentRepo} onChange={(e) => setCurrentRepo(e.target.value)} placeholder={`Digite o nome do repositorio`} />
+        <Button onclick={handleSearchRepo} />
+        
+        {repos.map(repo => <ItemRepo handleRemoveRepo={handleRemoveRepo} repo={repo} />)}
+      </Container>
+    </>
   );
 }
 
